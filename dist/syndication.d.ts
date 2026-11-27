@@ -36,8 +36,10 @@ export interface SharedSyndicationManifest {
 }
 export declare function canTransitionSyndication(from: SyndicationReviewStatus, to: SyndicationReviewStatus): boolean;
 /**
- * Manifest defining cross-syndicated articles across EdLove and Gurudevi with review gating.
+ * In-memory registry for cross-syndicated articles with review gating.
  */
-export declare const sharedSyndicationManifests: ReadonlyArray<SharedSyndicationManifest>;
+export declare const sharedSyndicationManifests: SharedSyndicationManifest[];
+export declare function registerSyndicationManifest(manifest: SharedSyndicationManifest): void;
+export declare function clearSyndicationManifests(): void;
 export declare function getSyndicationManifest(workId: string): SharedSyndicationManifest | undefined;
 //# sourceMappingURL=syndication.d.ts.map

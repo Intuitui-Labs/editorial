@@ -24,6 +24,10 @@
 
 # @intuitui-labs/editorial
 
+> [!NOTE]
+> **Repository Status: Stalled (2026-11-27)**  
+> Active development on this repository is paused indefinitely because the primary maintainer is unavailable (bus factor).
+
 > **Provider-neutral, headless editorial publishing contracts, multi-format ingestion (.md, .txt, .json), Git provenance, and distribution ledger.**
 
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](package.json)
@@ -72,10 +76,10 @@ import { DistributionController } from '@intuitui-labs/editorial/controller';
 
 const controller = new DistributionController({
   article: {
-    title: 'The Architecture of Gratitude',
-    summary: 'Moving beyond transactional subscriptions.',
-    url: 'https://edlove.org/journal/architecture-of-gratitude',
-    topics: ['economics', 'teaching'],
+    title: 'The Future of Sovereign Publishing',
+    summary: 'Moving beyond centralized, extractive distribution platforms.',
+    url: 'https://example.com/journal/future-of-publishing',
+    topics: ['technology', 'publishing'],
   },
   utmCampaign: 'journal-autumn-2026',
 });
@@ -96,7 +100,53 @@ await controller.dispatch();
 
 ---
 
-## 3. Article Scaffolding CLI
+## 3. End-to-End Workflow: Visual Edit ➔ Git ➔ Social Pre-Flight
+
+```
+┌──────────────────────────────┐     ┌────────────────────────────┐     ┌───────────────────────────────┐
+│ 1. Visual Edit (Keystatic)   │ ──► │ 2. Git Commit (Auto-Dates) │ ──► │ 3. Pre-Flight Review & Social │
+│ • Notion-style rich editor   │     │ • git log --follow stamps  │     │ npx @intuitui-labs/editorial  │
+│ • No raw YAML fighting       │     │   published & modified     │     │ review content/article.md     │
+└──────────────────────────────┘     └────────────────────────────┘     └───────────────────────────────┘
+```
+
+### A. Generate Turnkey Keystatic Visual Editor
+Generate a zero-database local Notion-style editor configuration:
+```bash
+npx @intuitui-labs/editorial keystatic
+```
+Run `@keystatic/core` locally to write and edit articles visually—saving directly to your repository's Markdown files.
+
+### B. Pre-Flight Review & Social Post Preparation
+Validate frontmatter, extract Git timestamps, generate Schema.org JSON-LD, and preview formatted LinkedIn & X posts with UTM links:
+```bash
+npx @intuitui-labs/editorial review content/journal/my-article.md
+```
+
+### C. Local CMS Daemon & Omni-Source Ingestion Pipeline
+
+Instead of hand-crafting forms, spin up turnkey local file-editing CMS interfaces (Sveltia CMS / Decap CMS backend, Keystatic) or ingest directly from Obsidian vaults and Notion:
+
+```bash
+# Spin up local in-browser CMS daemon (zero Git token friction, local Git-gateway API)
+npx @intuitui-labs/editorial cms serve --port 4242
+
+# Ingest Notion page/database JSON payload into Standard Schema frontmatter
+npx @intuitui-labs/editorial ingest notion --file payload.json --pub intuitui
+
+# Ingest Obsidian note (with cycle-protected transclusion resolution & wikilink extraction)
+npx @intuitui-labs/editorial ingest obsidian --file Note.md --vault ./vault
+
+# Analyze Obsidian vault link graph and identify orphan notes
+npx @intuitui-labs/editorial vault crawl --vault ./vault
+
+# Generate presets for external CMS tools
+npx @intuitui-labs/editorial connector frontmatter-cms
+npx @intuitui-labs/editorial connector keystatic
+npx @intuitui-labs/editorial connector sveltia
+```
+
+### D. Article Scaffolding CLI
 
 Generate schema-compliant documents in any format:
 
@@ -137,6 +187,8 @@ const deliveries = await dispatchArticlePublished({
 ```
 
 ## Documentation
+- [Canonical Capability Manifest & Strategic Landscape Evaluation](docs/capability-manifest.md)
+- [Saturated Publishing & CMS Landscape Evaluation (5 Sector Reports)](docs/landscape/README.md)
 - [Testing Specifications & Evidence Protocol](docs/testing.md)
 - [NPM Publishing Guide](docs/publishing.md)
 - [Badges, Metrics & Quality Signals Landscape](docs/badges-and-metrics.md)

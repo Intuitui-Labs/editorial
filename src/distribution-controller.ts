@@ -70,6 +70,10 @@ export class DistributionController {
     return () => this.listeners.delete(listener);
   }
 
+  public destroy(): void {
+    this.listeners.clear();
+  }
+
   private notify() {
     for (const listener of this.listeners) {
       listener(this.state);

@@ -12,6 +12,7 @@ export default defineConfig({
       { name: 'fast', description: 'Fast sub-millisecond execution' },
       { name: 'headless', description: 'Framework-agnostic headless tests' },
       { name: 'boundary', description: 'G1 boundary integration and harsh failure path tests' },
+      { name: 'hostile', description: 'Hostile operationalization and red-team tests' },
     ],
   },
 });

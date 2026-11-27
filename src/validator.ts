@@ -117,3 +117,129 @@ export function defaultArticleValidator(raw: unknown): Record<string, unknown> {
     workId: obj.workId || (typeof obj.title === 'string' ? obj.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '') : 'untitled'),
   };
 }
+
+export type SupportedContentFormat = 'markdown' | 'mdx' | 'text' | 'json' | 'html';
+
+export interface ParseOptions<T = Record<string, unknown>> {
+  hintFormat?: SupportedContentFormat;
+  validator?: SchemaValidator<T>;
+}
+
+export interface ParsedEditorialDocument<T = Record<string, unknown>> {
+  frontmatter: T;
+  body: string;
+  format: SupportedContentFormat;
+}
+
+/**
+ * Pure hexagonal document parser with zero external runtime dependencies.
+ * Validates with any Standard Schema v1 (~standard), Valibot, ArkType, Zod,
+ * or defaults to defaultArticleValidator (pure vanilla TypeScript).
+ */
+export function parseEditorialDocument<T = Record<string, unknown>>(
+  rawContent: string,
+  options?: ParseOptions<T> | SupportedContentFormat
+): ParsedEditorialDocument<T> {
+  const opts: ParseOptions<T> = typeof options === 'string' ? { hintFormat: options } : options || {};
+  const { hintFormat, validator } = opts;
+  const validate = resolveValidator<T>(validator || (defaultArticleValidator as unknown as SchemaValidator<T>));
+
+  const trimmed = rawContent.trim();
+
+  // 1. JSON format detection
+  if (hintFormat === 'json' || (trimmed.startsWith('{') && trimmed.endsWith('}'))) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      const { body = '', content = '', text = '', ...meta } = parsed;
+      const frontmatter = validate(meta);
+      return {
+        frontmatter,
+        body: body || content || text,
+        format: 'json',
+      };
+    } catch (err) {
+      if (hintFormat === 'json') throw err;
+    }
+  }
+
+  // 2. YAML frontmatter in Markdown, MDX, or HTML
+  if (trimmed.startsWith('---')) {
+    const secondDelim = trimmed.indexOf('---', 3);
+    if (secondDelim !== -1) {
+      const yamlBlock = trimmed.slice(3, secondDelim).trim();
+      const body = trimmed.slice(secondDelim + 3).trim();
+
+      const meta: Record<string, any> = {};
+      let currentSection: string | null = null;
+
+      for (const rawLine of yamlBlock.split(/\r?\n/)) {
+        if (!rawLine.trim() || rawLine.trim().startsWith('#')) continue;
+
+        const isIndented = rawLine.startsWith('  ') || rawLine.startsWith('\t');
+        const line = rawLine.trim();
+
+        const colonIdx = line.indexOf(':');
+        if (colonIdx === -1) continue;
+        const key = line.slice(0, colonIdx).trim();
+
+        if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+          continue;
+        }
+
+        let val = line.slice(colonIdx + 1).trim();
+
+        if (!isIndented && val === '') {
+          currentSection = key;
+          meta[key] = {};
+          continue;
+        }
+
+        if (!isIndented) {
+          currentSection = null;
+        }
+
+        let parsedVal: any;
+        if (val.startsWith('[') && val.endsWith(']')) {
+          parsedVal = val.slice(1, -1).split(',').map((s: string) => s.trim().replace(/^['"]|['"]$/g, ''));
+        } else if (val === 'true') {
+          parsedVal = true;
+        } else if (val === 'false') {
+          parsedVal = false;
+        } else if (!isNaN(Number(val)) && val !== '') {
+          parsedVal = Number(val);
+        } else {
+          parsedVal = val.replace(/^['"]|['"]$/g, '');
+        }
+
+        if (isIndented && currentSection && typeof meta[currentSection] === 'object') {
+          meta[currentSection][key] = parsedVal;
+        } else {
+          meta[key] = parsedVal;
+        }
+      }
+
+      const frontmatter = validate(meta);
+      const format = hintFormat || 'markdown';
+      return { frontmatter, body, format };
+    }
+  }
+
+  // 3. Plain Text (.txt) / Raw Body fallback
+  const lines = trimmed.split(/\r?\n/);
+  const firstLine = lines[0]?.trim() || 'Untitled Document';
+  const body = lines.slice(1).join('\n').trim() || firstLine;
+  const slug = firstLine.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled';
+
+  const defaultMeta = {
+    title: firstLine,
+    workId: slug,
+    publishDate: new Date(),
+    draft: true,
+  };
+
+  return {
+    frontmatter: validate(defaultMeta),
+    body,
+    format: 'text',
+  };
+}

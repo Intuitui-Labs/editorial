@@ -2,7 +2,7 @@
 export type ContentCadence = 'perennial' | 'living-document' | 'diagnostic' | 'field-report' | 'archival';
 
 export interface ProvenanceProps {
-  cadence: ContentCadence;
+  cadence?: ContentCadence;
   author?: string;
   createdDate?: string | Date;
   updatedDate?: string | Date;
@@ -13,7 +13,7 @@ export interface ProvenanceProps {
 
 const {
   cadence = 'living-document',
-  author = 'EdLove Working Group',
+  author = 'Editorial Desk',
   createdDate,
   updatedDate,
   version,
@@ -26,34 +26,34 @@ const cadenceConfig: Record<
   { label: string; badgeClass: string; icon: string; defaultNote: string }
 > = {
   perennial: {
-    label: 'Foundational Canon',
-    badgeClass: 'bg-emerald-500/10 text-emerald-800 border-emerald-500/20',
+    label: 'Foundational',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50',
     icon: '🏛️',
-    defaultNote: 'Perennial philosophy. Maintained as stable foundational canon that rarely changes.',
+    defaultNote: 'Stable foundational work maintained with enduring longevity.',
   },
   'living-document': {
     label: 'Living Document',
-    badgeClass: 'bg-amber-500/10 text-amber-800 border-amber-500/20',
+    badgeClass: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/50',
     icon: '🌱',
-    defaultNote: 'Active working framework. Reviewed and refined periodically as practices evolve.',
+    defaultNote: 'Active working document reviewed and refined periodically.',
   },
   diagnostic: {
-    label: 'Empirical Diagnostic',
-    badgeClass: 'bg-sky-500/10 text-sky-800 border-sky-500/20',
+    label: 'Diagnostic',
+    badgeClass: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800/50',
     icon: '📊',
-    defaultNote: 'Time-sensitive empirical field data reflecting surveyed conditions and realities.',
+    defaultNote: 'Time-sensitive field data reflecting observed conditions.',
   },
   'field-report': {
-    label: 'Field Dispatch',
-    badgeClass: 'bg-purple-500/10 text-purple-800 border-purple-500/20',
+    label: 'Dispatch',
+    badgeClass: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800/50',
     icon: '🧭',
-    defaultNote: 'On-the-ground observations and intervention records from specific moments in time.',
+    defaultNote: 'On-the-ground observations and intervention records.',
   },
   archival: {
-    label: 'Archival Record',
-    badgeClass: 'bg-slate-500/10 text-slate-700 border-slate-500/20',
+    label: 'Archival',
+    badgeClass: 'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
     icon: '📜',
-    defaultNote: 'Historical documentation preserved for institutional memory and context.',
+    defaultNote: 'Historical documentation preserved for institutional context.',
   },
 };
 
@@ -64,8 +64,9 @@ function formatDate(d?: string | Date): string | null {
   if (!d) return null;
   const dateObj = typeof d === 'string' ? new Date(d) : d;
   if (isNaN(dateObj.getTime())) return null;
-  return dateObj.toLocaleDateString('en-GB', {
+  return dateObj.toLocaleDateString('en-US', {
     month: 'short',
+    day: 'numeric',
     year: 'numeric',
   });
 }
@@ -76,48 +77,51 @@ const formattedUpdated = formatDate(updatedDate);
 
 <div
   class:list={[
-    "w-full max-w-3xl mx-auto rounded-2xl border border-black/5 bg-white/40 backdrop-blur-md p-4 sm:p-5 shadow-xs transition-all duration-300",
+    "w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 p-3.5 sm:p-4 text-xs transition-colors",
     className
   ]}
   role="region"
   aria-label="Document Provenance and Update Cadence"
 >
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
     <!-- Cadence badge and author -->
     <div class="flex flex-wrap items-center gap-2">
-      <span class:list={["inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold tracking-wide", current.badgeClass]}>
+      <span class:list={["inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-medium tracking-wide", current.badgeClass]}>
         <span>{current.icon}</span>
         <span>{current.label}</span>
       </span>
-      <span class="text-[var(--color-midnightInk)]/70 font-sans font-medium">
-        by <strong class="font-semibold text-[var(--color-midnightInk)]">{author}</strong>
-      </span>
+      {author && (
+        <span class="text-zinc-600 dark:text-zinc-400">
+          by <strong class="font-medium text-zinc-900 dark:text-zinc-100">{author}</strong>
+        </span>
+      )}
     </div>
 
     <!-- Dates & Version -->
-    <div class="flex flex-wrap items-center gap-3 text-[var(--color-midnightInk)]/60 text-[11px]">
+    <div class="flex flex-wrap items-center gap-2.5 text-zinc-500 dark:text-zinc-400 text-[11px]">
       {formattedCreated && (
         <span>
-          Est: <time datetime={typeof createdDate === 'string' ? createdDate : createdDate?.toISOString()}>{formattedCreated}</time>
+          Published <time datetime={typeof createdDate === 'string' ? createdDate : createdDate?.toISOString()}>{formattedCreated}</time>
         </span>
       )}
-      {formattedUpdated && (
+      {formattedUpdated && formattedUpdated !== formattedCreated && (
         <span class="flex items-center gap-1">
-          <span class="text-[var(--color-gold)]">●</span>
-          Rev: <time datetime={typeof updatedDate === 'string' ? updatedDate : updatedDate?.toISOString()}>{formattedUpdated}</time>
+          <span aria-hidden="true">•</span>
+          <span>Updated <time datetime={typeof updatedDate === 'string' ? updatedDate : updatedDate?.toISOString()}>{formattedUpdated}</time></span>
         </span>
       )}
       {version && (
-        <span class="px-2 py-0.5 rounded-sm bg-black/5 text-[var(--color-midnightInk)]/80 font-bold">
+        <span class="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-mono text-[10px]">
           {version}
         </span>
       )}
     </div>
   </div>
 
-  <!-- Cadence note (time sensitivity explanation) -->
-  <div class="mt-2.5 pt-2.5 border-t border-black/5 flex items-start gap-2 text-[12px] font-body text-[var(--color-midnightInk)]/65 italic leading-relaxed">
-    <span class="text-xs shrink-0 text-[var(--color-gold)] not-italic">ℹ</span>
-    <span>{note}</span>
-  </div>
+  {note && (
+    <div class="mt-2 pt-2 border-t border-zinc-200/60 dark:border-zinc-800/80 flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+      <span class="opacity-60" aria-hidden="true">ℹ</span>
+      <span>{note}</span>
+    </div>
+  )}
 </div>

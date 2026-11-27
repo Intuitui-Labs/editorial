@@ -6,4 +6,7 @@ export * from './schema.js';
 export * from './distribution-controller.js';
 export * from './provenance.js';
 export * from './validator.js';
+export * from './studio.js';
+export * from './ingestion.js';
+export * from './connectors/index.js';
 //# sourceMappingURL=index.d.ts.map

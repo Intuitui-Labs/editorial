@@ -10,7 +10,7 @@ export interface PageEditorialMetadata {
     title: string;
     description: string;
     canonicalUrl: string;
-    originPublication: 'neevsk' | 'intuitui' | 'edlove' | 'gurudevi';
+    originPublication: string;
     author: string;
     license: string;
     datePublished: string;
@@ -44,7 +44,7 @@ export declare function generatePageStructuredData(meta: PageEditorialMetadata):
     };
     publisher: {
         '@type': string;
-        name: "edlove" | "gurudevi" | "intuitui" | "neevsk";
+        name: string;
         url: string;
     };
     license: string;

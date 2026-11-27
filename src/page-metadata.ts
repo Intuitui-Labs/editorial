@@ -16,7 +16,7 @@ export interface PageEditorialMetadata {
   title: string;
   description: string;
   canonicalUrl: string;
-  originPublication: 'neevsk' | 'intuitui' | 'edlove' | 'gurudevi';
+  originPublication: string;
   author: string;
   license: string;
   datePublished: string;

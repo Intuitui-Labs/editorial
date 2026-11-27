@@ -1,12 +1,13 @@
 {
   "name": "@intuitui-labs/editorial",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Provider-neutral editorial publishing contracts, page metadata schemas, and distribution ledger",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "components"
   ],
   "exports": {
     ".": {
@@ -19,6 +20,11 @@
       "import": "./dist/schema.js",
       "default": "./dist/schema.js"
     },
+    "./ingestion": {
+      "types": "./dist/ingestion.d.ts",
+      "import": "./dist/ingestion.js",
+      "default": "./dist/ingestion.js"
+    },
     "./controller": {
       "types": "./dist/distribution-controller.d.ts",
       "import": "./dist/distribution-controller.js",
@@ -29,6 +35,22 @@
       "import": "./dist/cli.js",
       "default": "./dist/cli.js"
     },
+    "./validator": {
+      "types": "./dist/validator.d.ts",
+      "import": "./dist/validator.js",
+      "default": "./dist/validator.js"
+    },
+    "./connectors": {
+      "types": "./dist/connectors/index.d.ts",
+      "import": "./dist/connectors/index.js",
+      "default": "./dist/connectors/index.js"
+    },
+    "./connectors/*": {
+      "types": "./dist/connectors/*.d.ts",
+      "import": "./dist/connectors/*.js",
+      "default": "./dist/connectors/*.js"
+    },
+    "./components/*": "./components/*",
     "./*": {
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js",

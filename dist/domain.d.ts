@@ -1,5 +1,5 @@
-export type Publication = 'edlove' | 'gurudevi' | 'neevsk' | 'intuitui';
-export type Language = 'en' | 'si' | 'ta';
+export type Publication = string;
+export type Language = string;
 export type ContentKind = 'original' | 'curated' | 'licensed' | 'guest' | 'translation';
 export type TranslationStatus = 'not_applicable' | 'draft' | 'in_review' | 'approved';
 export type SubmissionStatus = 'submitted' | 'in_review' | 'rights_review' | 'approved' | 'rejected' | 'withdrawn';

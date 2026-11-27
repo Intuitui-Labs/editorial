@@ -1,3 +1,4 @@
+import fs from 'fs';
 import { describe, expect, expectTypeOf, it, test } from 'vitest';
 import {
   createLinkedInAdapter,
@@ -17,7 +18,7 @@ import {
 } from './domain.js';
 import { articleFrontmatterSchema, parseEditorialDocument } from './schema.js';
 import { DistributionController } from './distribution-controller.js';
-import { scaffoldArticleDocument } from './cli.js';
+import { scaffoldArticleDocument, getKeystaticTemplate, reviewArticleFile } from './cli.js';
 import { resolvePageSourceFile } from './page-metadata.js';
 
 const event = createArticlePublishedEvent({
@@ -45,6 +46,74 @@ describe('editorial distribution contracts', { tags: ['editorial', 'pure', 'fast
     expect(createDelivery(event, 'linkedin', 'edlove-main', event.occurredAt).idempotencyKey).toBe(
       'evt-1:linkedin:edlove-main',
     );
+  });
+
+  it('validates arbitrary publication names and diverse languages (un-hardcoded)', () => {
+    const customEvent = createArticlePublishedEvent({
+      eventId: 'evt-custom-1',
+      occurredAt: '2026-10-24T00:00:00.000Z',
+      workId: 'universal-dispatch-2026',
+      versionId: 'v1',
+      publication: 'global-digest',
+      language: 'si',
+      canonicalUrl: 'https://example.com/digest/news',
+      policy: { channels: ['linkedin', 'postiz'], excerptOnly: [], utmCampaign: 'global-keynotes' },
+    });
+    expect(customEvent.publication).toBe('global-digest');
+    expect(customEvent.language).toBe('si');
+
+    const raw = `---
+title: "Universal Global Dispatch 2026"
+workId: "universal-2026-intro"
+language: "si"
+publishDate: "2026-10-24"
+---
+# Universal 2026 Intro`;
+    const doc = parseEditorialDocument(raw);
+    expect(doc.frontmatter.title).toBe('Universal Global Dispatch 2026');
+    expect(doc.frontmatter.language).toBe('si');
+  });
+
+  it('runs hexagonal core parser with zero Zod dependencies via validator.ts', async () => {
+    const { parseEditorialDocument: parseHexagonal, defaultArticleValidator: vanillaValidator } = await import('./validator.js');
+    
+    // 1. Pure vanilla validator
+    const vanillaDoc = parseHexagonal(
+      `---
+title: "Zero-Dependency Editorial Post"
+publishDate: 2026-10-24
+---
+Hello world from pure TypeScript!`,
+      { validator: vanillaValidator }
+    );
+    expect(vanillaDoc.frontmatter.title).toBe('Zero-Dependency Editorial Post');
+    expect(vanillaDoc.frontmatter.workId).toBe('zero-dependency-editorial-post');
+    expect(vanillaDoc.format).toBe('markdown');
+
+    // 2. Pure Standard Schema (~standard v1) mimicking Valibot / ArkType
+    const valibotStyleStandardSchema = {
+      '~standard': {
+        version: 1 as const,
+        vendor: 'valibot',
+        validate(value: any) {
+          if (!value.title) {
+            return { issues: [{ message: 'Title is required by Valibot' }] };
+          }
+          return { value: { ...value, validatedBy: 'valibot-standard-schema' } };
+        },
+      },
+    };
+
+    const valibotDoc = parseHexagonal(
+      `---
+title: "Valibot Standard Schema Post"
+publishDate: 2026-10-24
+---
+Validated without Zod`,
+      { validator: valibotStyleStandardSchema as any }
+    );
+    expect(valibotDoc.frontmatter.title).toBe('Valibot Standard Schema Post');
+    expect((valibotDoc.frontmatter as any).validatedBy).toBe('valibot-standard-schema');
   });
 
   it('allows retry after failure and increments attempts', () => {
@@ -235,5 +304,29 @@ topics: [learning, architecture]
   it('resolves source files across multi-framework candidates', () => {
     const resolved = resolvePageSourceFile('journal/example');
     expect(resolved).toBeDefined();
+  });
+
+  it('generates turnkey Keystatic configuration template', () => {
+    const template = getKeystaticTemplate();
+    expect(template).toContain("import { config, fields, collection } from '@keystatic/core'");
+    expect(template).toContain("kind: 'local'");
+    expect(template).toContain("path: 'src/content/journal/*'");
+  });
+
+  it('reviews an article file and prepares multi-channel preflight summaries', () => {
+    const scaffolded = scaffoldArticleDocument({ title: 'Preflight Test Piece', format: 'markdown' });
+    const tempFile = 'preflight-test-piece.md';
+    fs.writeFileSync(tempFile, scaffolded.content, 'utf8');
+
+    try {
+      const review = reviewArticleFile(tempFile);
+      expect(review.title).toBe('Preflight Test Piece');
+      expect(review.workId).toBe('preflight-test-piece');
+      expect(review.channels.linkedin.text).toContain('Preflight Test Piece');
+      expect(review.channels.linkedin.text).toContain('utm_source=linkedin');
+      expect(review.structuredData['@type']).toBe('WebPage');
+    } finally {
+      if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
+    }
   });
 });
